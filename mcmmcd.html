@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MCD e mcm: Master Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Palette Colori Vibrante */
+            --primary: #6c5ce7;
+            --primary-dark: #5849be;
+            --secondary: #00b894;
+            --secondary-dark: #008c72;
+            --accent: #fdcb6e;
+            --danger: #ff7675;
+            --danger-dark: #d63031;
+            
+            --mcd-grad-1: #ff9f43;
+            --mcd-grad-2: #ee5253;
+            --mcm-grad-1: #54a0ff;
+            --mcm-grad-2: #2e86de;
+            
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #2d3436;
+            --shadow-soft: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        /* --- ANIMAZIONI SFONDO --- */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: ''; position: fixed; top: -50px; left: -50px; width: 200px; height: 200px;
+            background: rgba(255,255,255,0.1); border-radius: 50%; filter: blur(50px); z-index: -1;
+            animation: float 6s infinite ease-in-out;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -50px; right: -50px; width: 300px; height: 300px;
+            background: rgba(255,255,255,0.1); border-radius: 50%; filter: blur(60px); z-index: -1;
+            animation: float 8s infinite ease-in-out reverse;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); } 50% { transform: translateY(20px); } 100% { transform: translateY(0px); }
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: white;
+            width: 90%; max-width: 600px;
+            padding: 1rem; text-align: center;
+            border-radius: 0 0 25px 25px; margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.3); border-top: none; z-index: 10;
+        }
+
+        h1 { font-family: 'Fredoka', sans-serif; margin: 0; font-size: 1.8rem; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .subtitle { margin: 0.3rem 0 0; opacity: 0.9; font-size: 0.9rem; font-weight: 600; }
+
+        /* --- CONTENITORE CARD --- */
+        #game-container {
+            max-width: 600px; width: 92%;
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            box-shadow: var(--shadow-soft);
+            padding: 1.5rem; margin-bottom: 2rem;
+            position: relative; min-height: 400px;
+            border: 1px solid rgba(255,255,255,0.8);
+            transition: transform 0.3s ease;
+        }
+
+        /* --- NAVIGAZIONE MENU --- */
+        .nav-bar {
+            display: flex; justify-content: flex-end; margin-bottom: 10px;
+        }
+        .btn-menu {
+            background: rgba(0,0,0,0.05);
+            border: none; padding: 5px 12px; border-radius: 15px;
+            font-size: 0.85rem; font-weight: 700; color: #636e72;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-menu:hover { background: rgba(0,0,0,0.1); color: var(--primary); }
+
+        /* --- START SCREEN --- */
+        .mode-btn {
+            display: block; width: 100%; padding: 1.5rem; margin: 15px 0;
+            border: none; border-radius: 20px;
+            font-size: 1.2rem; font-weight: 800; font-family: 'Fredoka', sans-serif;
+            cursor: pointer; color: white; position: relative; top: 0;
+            transition: all 0.2s ease; text-transform: uppercase; letter-spacing: 0.5px; overflow: hidden;
+        }
+        .mode-btn::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(255,255,255,0.2), transparent);
+        }
+        .mode-easy { 
+            background: linear-gradient(to bottom right, var(--secondary), var(--secondary-dark)); 
+            box-shadow: 0 6px 0 #006955, 0 15px 20px rgba(0,184,148,0.3);
+        }
+        .mode-hard { 
+            background: linear-gradient(to bottom right, var(--danger), var(--danger-dark)); 
+            box-shadow: 0 6px 0 #b52829, 0 15px 20px rgba(255,118,117,0.3);
+        }
+        .mode-btn:active { top: 6px; box-shadow: none; transform: scale(0.98); }
+
+        /* --- UI PROGRESSO --- */
+        .progress-wrapper {
+            display: flex; justify-content: space-between;
+            font-size: 0.9rem; font-weight: 800; color: var(--primary-dark);
+            margin-bottom: 8px; padding: 0 5px;
+        }
+        .progress-container {
+            width: 100%; background-color: #e0e6ed; height: 12px;
+            border-radius: 10px; margin-bottom: 1.5rem; overflow: hidden;
+            border: 2px solid #fff; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .progress-bar {
+            height: 100%;
+            background: repeating-linear-gradient(45deg, var(--secondary), var(--secondary) 10px, #55efc4 10px, #55efc4 20px);
+            width: 0%; transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 10px var(--secondary);
+        }
+
+        /* --- SCENARIO --- */
+        .scenario-box {
+            font-size: 1.1rem; line-height: 1.6; text-align: center; padding: 1.5rem;
+            background: #fff; border: 2px solid #e6e6e6; border-bottom: 5px solid #e6e6e6;
+            border-radius: 20px; margin-bottom: 1.5rem; position: relative; color: #444;
+        }
+        .badge {
+            background: var(--primary); color: white; padding: 5px 15px;
+            border-radius: 50px; font-size: 0.75rem; position: absolute;
+            top: -15px; left: 50%; transform: translateX(-50%);
+            text-transform: uppercase; font-weight: 800; letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(108, 92, 231, 0.3);
+        }
+
+        /* --- TIMER --- */
+        #thinking-timer {
+            text-align: center; font-weight: 800; color: var(--danger);
+            margin-bottom: 15px; font-size: 1rem; height: 24px;
+            text-transform: uppercase; letter-spacing: 1px; animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.8; } 100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- PULSANTI GIOCO --- */
+        .decision-area {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 1.5rem;
+        }
+        .btn-decision {
+            padding: 1.2rem 0.5rem; border: none; border-radius: 18px;
+            font-family: 'Fredoka', sans-serif; cursor: pointer; color: white;
+            display: flex; flex-direction: column; align-items: center;
+            position: relative; top: 0; transition: all 0.1s; height: 100%; justify-content: center;
+        }
+        .btn-mcd { 
+            background: linear-gradient(to bottom, var(--mcd-grad-1), var(--mcd-grad-2));
+            box-shadow: 0 6px 0 #c0392b, 0 10px 10px rgba(0,0,0,0.1);
+        }
+        .btn-mcm { 
+            background: linear-gradient(to bottom, var(--mcm-grad-1), var(--mcm-grad-2));
+            box-shadow: 0 6px 0 #095b9e, 0 10px 10px rgba(0,0,0,0.1);
+        }
+        .btn-decision:active { top: 6px; box-shadow: none; transform: scale(0.98); }
+        .btn-decision:disabled {
+            filter: grayscale(90%) brightness(0.8); opacity: 0.5; cursor: wait;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2); top: 4px; transform: none;
+        }
+        .btn-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; text-shadow: 0 2px 0 rgba(0,0,0,0.1); }
+        .btn-desc { font-size: 0.8rem; opacity: 1; font-weight: 600; line-height: 1.2; }
+        .icon-large { font-size: 2.2rem; margin-bottom: 5px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); }
+
+        /* --- WORKSPACE --- */
+        #workspace {
+            display: none; border-top: 2px dashed #e0e0e0; padding-top: 1.5rem;
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .feedback-banner {
+            text-align: center; padding: 0.8rem; border-radius: 12px; margin-bottom: 1rem;
+            font-size: 1.1rem; font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #fadbd8; color: #c0392b; border: 1px solid #f5b7b1; animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .math-card {
+            background: #fff9e6; border: 2px solid #ffeaa7; border-radius: 15px;
+            padding: 1rem; font-size: 1rem; margin-bottom: 1.5rem;
+            box-shadow: inset 0 0 20px rgba(253, 203, 110, 0.1);
+        }
+        #factor-display {
+            font-size: 1.1rem; color: #2d3436; background: white; padding: 10px;
+            border-radius: 8px; border: 1px solid #eee; margin-bottom: 10px;
+        }
+
+        /* --- QUIZ --- */
+        .quiz-container {
+            margin-top: 20px; padding: 15px; background: #e8f4fd; border-radius: 15px; border: 2px solid #81ecec;
+        }
+        .quiz-question { font-weight: 800; color: #0984e3; margin: 0 0 15px 0; text-align: center; font-size: 1.1rem; }
+        .quiz-options { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .btn-quiz {
+            background: white; border: 2px solid #74b9ff; color: #0984e3; padding: 12px 5px;
+            border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 1rem; transition: all 0.2s;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.05);
+        }
+        .btn-quiz:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--mcm-grad-2); }
+
+        .btn-next {
+            width: 100%; padding: 1.2rem; margin-top: 1rem; background: var(--primary); color: white;
+            border: none; border-radius: 15px; font-size: 1.2rem; font-family: 'Fredoka', sans-serif;
+            font-weight: 700; cursor: pointer; box-shadow: 0 6px 0 var(--primary-dark), 0 10px 20px rgba(108, 92, 231, 0.4);
+            transition: all 0.2s;
+        }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--primary-dark), 0 15px 25px rgba(108, 92, 231, 0.5); }
+        .btn-next:active { transform: translateY(6px); box-shadow: none; }
+
+        .hidden { display: none !important; }
+        .composition-text {
+            font-weight: 700; color: var(--mcd-color); margin-top: 10px; padding-top: 10px;
+            border-top: 2px dotted rgba(0,0,0,0.1); text-align: center; font-size: 0.95rem;
+        }
+
+        @media(max-width: 400px) {
+            h1 { font-size: 1.5rem; } .quiz-options { grid-template-columns: 1fr; } .btn-decision { padding: 0.8rem 0.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>MCD e mcm</h1>
+    <p class="subtitle">Master Challenge</p>
+</header>
+
+<div id="game-container">
+    
+    <!-- NAV BAR (Visibile solo in gioco) -->
+    <div id="in-game-nav" class="nav-bar hidden">
+        <button class="btn-menu" onclick="backToMenu()">↩ MENU</button>
+    </div>
+
+    <!-- 1. START SCREEN -->
+    <div id="start-screen">
+        <h2 style="text-align:center; color:var(--text-main); font-family:'Fredoka'; margin-bottom: 1.5rem; font-size: 1.8rem;">Scegli la tua sfida</h2>
+        
+        <button class="mode-btn mode-easy" onclick="startGame('easy')">
+            🐣 Modalità Normale
+            <div style="font-size:0.85rem; font-weight:600; opacity:0.9; text-transform:none; margin-top:5px;">Strategia e Composizione</div>
+        </button>
+        
+        <button class="mode-btn mode-hard" onclick="startGame('hard')">
+            🧠 Modalità Genio
+            <div style="font-size:0.85rem; font-weight:600; opacity:0.9; text-transform:none; margin-top:5px;">Orari, Date e Problemi Reali</div>
+        </button>
+    </div>
+
+    <!-- 2. GAME AREA -->
+    <div id="game-area" class="hidden">
+        <div class="progress-wrapper">
+            <span>LIVELLO <span id="level-num">1</span>/5</span>
+            <span>PUNTI: <span id="score">0</span></span>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div class="scenario-box">
+            <span class="badge" id="diff-badge">MISSIONE</span>
+            <div id="scenario-text">Caricamento...</div>
+        </div>
+
+        <!-- TIMER TEXT -->
+        <div id="thinking-timer"></div>
+
+        <div class="decision-area">
+            <button class="btn-decision btn-mcd" id="btn-mcd" onclick="solveChoice('MCD')">
+                <span class="icon-large">✂️</span>
+                <span class="btn-title">MCD</span>
+                <span class="btn-desc">Dividere / Tagliare</span>
+            </button>
+            <button class="btn-decision btn-mcm" id="btn-mcm" onclick="solveChoice('mcm')">
+                <span class="icon-large">⏱️</span>
+                <span class="btn-title">mcm</span>
+                <span class="btn-desc">Futuro / Sincronizzare</span>
+            </button>
+        </div>
+
+        <div id="workspace">
+            <div id="feedback-banner" class="feedback-banner"></div>
+            
+            <div class="math-card" id="math-display">
+                <div style="font-size:0.8rem; color:#b2bec3; margin-bottom:6px; font-weight:800; text-transform:uppercase; letter-spacing:1px;">Scomposizione & Calcolo</div>
+                <div id="factor-display" style="font-family:'Courier New', monospace; font-weight:bold; margin-bottom:10px;"></div>
+                <div id="logic-steps"></div>
+                <div id="easy-composition" class="composition-text hidden"></div>
+            </div>
+
+            <!-- Quiz Hard Mode -->
+            <div id="hard-quiz-area" class="quiz-container hidden">
+                <p class="quiz-question" id="quiz-question-text">Domanda?</p>
+                <div class="quiz-options" id="quiz-options-container"></div>
+            </div>
+
+            <button class="btn-next hidden" id="btn-next" onclick="nextLevel()">PROSSIMO LIVELLO ➡️</button>
+        </div>
+    </div>
+
+    <!-- 3. END SCREEN -->
+    <div id="end-screen" class="hidden" style="text-align: center; padding: 2rem;">
+        <div style="font-size: 5rem; margin-bottom:1rem; animation: float 3s infinite;">🏆</div>
+        <h2 style="font-family:'Fredoka'; color:var(--primary-dark); font-size: 2rem; margin:0;">CONGRATULAZIONI!</h2>
+        <div style="background:white; padding:1rem; border-radius:15px; box-shadow:0 5px 15px rgba(0,0,0,0.05); margin-bottom:2rem; margin-top:1rem;">
+            <p id="final-msg" style="font-size:1.5rem; font-weight:800; color:var(--text-main); margin:0;">Punteggio: 0</p>
+        </div>
+        <button class="mode-btn mode-easy" onclick="location.reload()">GIOCA DI NUOVO</button>
+    </div>
+
+</div>
+
+<script>
+    // --- AUDIO SYSTEM ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        
+        if(type === 'click') {
+            osc.frequency.setValueAtTime(600, now);
+            gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.start(now); osc.stop(now + 0.1);
+        } else if(type === 'pop') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(800, now);
+            gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now); osc.stop(now + 0.2);
+        } else if(type === 'win') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(523, now); 
+            osc.frequency.setValueAtTime(659, now + 0.1); osc.frequency.setValueAtTime(784, now + 0.2); 
+            gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.5);
+            osc.start(now); osc.stop(now + 0.5);
+        } else if(type === 'loose') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, now);
+            osc.frequency.linearRampToValueAtTime(80, now + 0.3);
+            gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.3);
+            osc.start(now); osc.stop(now + 0.3);
+        }
+    }
+
+    // --- DATABASE ---
+    const scenariosEasy = [
+        { t: "Maria ha {n1} rose e {n2} tulipani. Vuole fare mazzi identici col massimo numero di fiori.", type: "MCD", label1: "rose", label2: "tulipani", unit: "mazzi" },
+        { t: "Luca ha {n1} caramelle e {n2} cioccolatini. Vuole fare sacchetti regalo tutti uguali (massimo numero).", type: "MCD", label1: "caramelle", label2: "cioccolatini", unit: "sacchetti" },
+        { t: "Due autobus partono ogni {n1} e {n2} minuti. Tra quanto partiranno insieme?", type: "mcm", unit: "minuti" },
+        { t: "Le luci di Natale lampeggiano ogni {n1}s e {n2}s. Tra quanto si accendono insieme?", type: "mcm", unit: "secondi" },
+        { t: "Hai nastri di {n1}m e {n2}m. Vuoi tagliarli in pezzi uguali massimi.", type: "MCD", label1: "metri nastro A", label2: "metri nastro B", unit: "metri (pezzi)" }
+    ];
+
+    const scenariosHard = [
+        { t: "Sono le <strong>8:00</strong>. L'autobus A passa ogni {n1} min, il B ogni {n2} min. A che ora si incontrano?", type: "mcm", ctx: "time", start: "8:00", unit: "min" },
+        { t: "Stanza {n1}0x{n2}0 cm. Vuoi usare piastrelle quadrate più grandi possibile. <strong>Quante piastrelle totali?</strong>", type: "MCD", ctx: "tiles", unit: "cm (lato)" },
+        { t: "Oggi è <strong>Lunedì</strong>. Luca gioca ogni {n1} giorni, Paolo ogni {n2}. Quando giocano insieme?", type: "mcm", ctx: "day", start: "Lunedì", unit: "giorni" },
+        { t: "Due nastri lunghi {n1}m e {n2}m tagliati in pezzi massimi uguali. <strong>Quanti pezzi totali ottieni?</strong>", type: "MCD", ctx: "pieces", unit: "m (lunghezza)" },
+        { t: "Sono le <strong>10:00</strong>. Campana A suona ogni {n1} min, B ogni {n2} min. Prossimo suono insieme?", type: "mcm", ctx: "time", start: "10:00", unit: "min" }
+    ];
+
+    const pairs = [[12,18], [10,15], [8,12], [6,8], [20,30], [12,16], [9,12], [15,20]];
+
+    let currentMode = 'easy';
+    let currentLevels = [];
+    let levelIdx = 0;
+    let score = 0;
+    let currentResultVal = 0; 
+    let thinkingInterval;
+
+    // --- GESTIONE GIOCO ---
+
+    function startGame(mode) {
+        playSound('click');
+        currentMode = mode;
+        score = 0;
+        levelIdx = 0;
+        
+        let db = (mode === 'easy') ? scenariosEasy : scenariosHard;
+        let mixed = [...db].sort(()=>0.5-Math.random()).slice(0,5);
+        
+        currentLevels = mixed.map(s => {
+            let p = pairs[Math.floor(Math.random()*pairs.length)];
+            let text = s.t.replace('{n1}', `<strong>${p[0]}</strong>`).replace('{n2}', `<strong>${p[1]}</strong>`);
+            return { ...s, text: text, n1: p[0], n2: p[1] };
+        });
+
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('game-area').classList.remove('hidden');
+        document.getElementById('in-game-nav').classList.remove('hidden'); // Mostra tasto Menu
+        document.getElementById('diff-badge').innerText = mode === 'easy' ? "LIV. NORMALE" : "LIV. GENIO";
+        updateUI();
+    }
+
+    function backToMenu() {
+        playSound('click');
+        clearInterval(thinkingInterval);
+        document.getElementById('game-area').classList.add('hidden');
+        document.getElementById('in-game-nav').classList.add('hidden');
+        document.getElementById('end-screen').classList.add('hidden');
+        document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    function updateUI() {
+        if(levelIdx >= 5) {
+            document.getElementById('game-area').classList.add('hidden');
+            document.getElementById('in-game-nav').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('final-msg').innerText = `Hai totalizzato ${score} su 5 punti!`;
+            return;
+        }
+
+        let lvl = currentLevels[levelIdx];
+        document.getElementById('level-num').innerText = levelIdx + 1;
+        document.getElementById('score').innerText = score;
+        document.getElementById('progress-bar').style.width = `${(levelIdx/5)*100}%`;
+        document.getElementById('scenario-text').innerHTML = lvl.text;
+        
+        // Reset UI
+        document.getElementById('workspace').style.display = 'none';
+        document.getElementById('hard-quiz-area').classList.add('hidden');
+        document.getElementById('easy-composition').classList.add('hidden');
+        document.getElementById('btn-next').classList.add('hidden');
+        
+        startThinkingTimer();
+    }
+
+    function startThinkingTimer() {
+        clearInterval(thinkingInterval);
+        
+        let btnMCD = document.getElementById('btn-mcd');
+        let btnMCM = document.getElementById('btn-mcm');
+        let timerDisplay = document.getElementById('thinking-timer');
+        
+        btnMCD.disabled = true;
+        btnMCM.disabled = true;
+        
+        let timeLeft = 10; // IMP: Timer impostato a 10 secondi
+        timerDisplay.innerHTML = `⏳ RIFLETTI... <span style="font-size:1.2rem">${timeLeft}</span>`;
+        timerDisplay.style.visibility = 'visible';
+
+        thinkingInterval = setInterval(() => {
+            timeLeft--;
+            if(timeLeft > 0) {
+                timerDisplay.innerHTML = `⏳ RIFLETTI... <span style="font-size:1.2rem">${timeLeft}</span>`;
+            } else {
+                clearInterval(thinkingInterval);
+                timerDisplay.style.visibility = 'hidden';
+                btnMCD.disabled = false;
+                btnMCM.disabled = false;
+                playSound('pop');
+            }
+        }, 1000);
+    }
+
+    function getFactors(n) {
+        let f={}; let d=2; let t=n;
+        while(d*d<=t){ while(t%d===0){f[d]=(f[d]||0)+1; t/=d;} d++; }
+        if(t>1) f[t]=(f[t]||0)+1;
+        return f;
+    }
+    function gcd(a,b){ return b==0?a:gcd(b,a%b); }
+    function lcm(a,b){ return (a*b)/gcd(a,b); }
+
+    function solveChoice(choice) {
+        playSound('click');
+        let lvl = currentLevels[levelIdx];
+        let isRight = (choice === lvl.type);
+        currentResultVal = (lvl.type === 'MCD') ? gcd(lvl.n1, lvl.n2) : lcm(lvl.n1, lvl.n2);
+
+        document.getElementById('workspace').style.display = 'block';
+        document.getElementById('btn-mcd').disabled = true;
+        document.getElementById('btn-mcm').disabled = true;
+        
+        let banner = document.getElementById('feedback-banner');
+        if(isRight) {
+            playSound('win');
+            if(currentMode === 'easy') score++; 
+            banner.className = "feedback-banner success";
+            banner.innerHTML = "✅ STRATEGIA CORRETTA!";
+        } else {
+            playSound('loose');
+            banner.className = "feedback-banner error";
+            banner.innerHTML = `❌ NO! DOVEVI USARE ${lvl.type}`;
+        }
+
+        let f1 = getFactors(lvl.n1); let f2 = getFactors(lvl.n2);
+        let factHTML = `${lvl.n1} = ${Object.keys(f1).map(k=>k+(f1[k]>1?'^'+f1[k]:'')).join('·')}<br>`;
+        factHTML += `${lvl.n2} = ${Object.keys(f2).map(k=>k+(f2[k]>1?'^'+f2[k]:'')).join('·')}`;
+        document.getElementById('factor-display').innerHTML = factHTML;
+        
+        document.getElementById('logic-steps').innerHTML = `Calcolo ${lvl.type}: <strong>${currentResultVal} ${lvl.unit}</strong>`;
+
+        if(currentMode === 'easy') {
+            if(lvl.type === 'MCD' && lvl.label1) {
+                let q1 = lvl.n1 / currentResultVal;
+                let q2 = lvl.n2 / currentResultVal;
+                document.getElementById('easy-composition').classList.remove('hidden');
+                document.getElementById('easy-composition').innerHTML = `
+                    In ogni ${lvl.unit} ci saranno:<br>
+                    ${q1} ${lvl.label1} e ${q2} ${lvl.label2}
+                `;
+            }
+            document.getElementById('btn-next').classList.remove('hidden');
+        } 
+        else if(currentMode === 'hard') {
+            if(isRight) {
+                generateHardQuiz(lvl, currentResultVal);
+            } else {
+                document.getElementById('btn-next').classList.remove('hidden');
+            }
+        }
+        
+        setTimeout(() => {
+            document.getElementById('workspace').scrollIntoView({behavior: 'smooth'});
+        }, 100);
+    }
+
+    function generateHardQuiz(lvl, val) {
+        let quizArea = document.getElementById('hard-quiz-area');
+        let qText = document.getElementById('quiz-question-text');
+        let optsDiv = document.getElementById('quiz-options-container');
+        quizArea.classList.remove('hidden');
+        optsDiv.innerHTML = "";
+
+        let correctAnswer = "";
+        let distractors = [];
+
+        if(lvl.ctx === 'time') {
+            qText.innerText = `Partenza alle ${lvl.start}. Dopo ${val} min, che ore sono?`;
+            let [h, m] = lvl.start.split(':').map(Number);
+            let date = new Date(2023,0,1,h, m+val);
+            correctAnswer = `${date.getHours()}:${date.getMinutes().toString().padStart(2,'0')}`;
+            let d1 = new Date(2023,0,1,h, m+val-15);
+            let d2 = new Date(2023,0,1,h, m+val+15);
+            distractors = [`${d1.getHours()}:${d1.getMinutes().toString().padStart(2,'0')}`, `${d2.getHours()}:${d2.getMinutes().toString().padStart(2,'0')}`];
+        }
+        else if(lvl.ctx === 'tiles') {
+            let sideA = lvl.n1 * 10;
+            let sideB = lvl.n2 * 10;
+            let tiles = (sideA/val) * (sideB/val);
+            qText.innerText = `Stanza ${sideA}x${sideB}cm. Lato piastrella ${val}cm. Quante piastrelle?`;
+            correctAnswer = tiles.toString();
+            distractors = [(tiles-2).toString(), (tiles*2).toString()];
+        }
+        else if(lvl.ctx === 'day') {
+            qText.innerText = `Oggi è ${lvl.start}. Passano ${val} giorni. Che giorno sarà?`;
+            let days = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+            let idx = days.indexOf(lvl.start);
+            let correctIdx = (idx + val) % 7;
+            correctAnswer = days[correctIdx];
+            distractors = [days[(correctIdx+1)%7], days[(correctIdx+6)%7]];
+        }
+        else if(lvl.ctx === 'pieces') {
+            let p1 = lvl.n1/val;
+            let p2 = lvl.n2/val;
+            let total = p1 + p2;
+            qText.innerText = `Taglio da ${val}m. Pezzi totali (${p1} + ${p2})?`;
+            correctAnswer = total.toString();
+            distractors = [(total-1).toString(), (total+2).toString()];
+        }
+
+        let allOpts = [correctAnswer, ...distractors].sort(()=>0.5-Math.random());
+        allOpts.forEach(opt => {
+            let btn = document.createElement('button');
+            btn.className = 'btn-quiz';
+            btn.innerText = opt;
+            btn.onclick = () => checkHardAnswer(opt, correctAnswer, btn);
+            optsDiv.appendChild(btn);
+        });
+    }
+
+    function checkHardAnswer(selected, correct, btnElem) {
+        playSound('click');
+        let allBtns = document.querySelectorAll('.btn-quiz');
+        allBtns.forEach(b => b.disabled = true); 
+
+        if(selected === correct) {
+            playSound('win');
+            score++; 
+            document.getElementById('score').innerText = score;
+            btnElem.style.background = '#d4edda';
+            btnElem.style.borderColor = '#28a745';
+            btnElem.innerText += " ✅";
+        } else {
+            playSound('loose');
+            btnElem.style.background = '#fadbd8';
+            btnElem.style.borderColor = '#c0392b';
+            allBtns.forEach(b => {
+                if(b.innerText === correct) {
+                    b.style.background = '#d4edda'; 
+                    b.innerText += " 👈";
+                }
+            });
+        }
+        document.getElementById('btn-next').classList.remove('hidden');
+        
+        setTimeout(() => {
+            document.getElementById('btn-next').scrollIntoView({behavior: 'smooth'});
+        }, 100);
+    }
+
+    function nextLevel() {
+        playSound('click');
+        levelIdx++;
+        updateUI();
+        window.scrollTo({top:0, behavior:'smooth'});
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Espressioni con potenze in Z</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        :root {
+            --paper-bg: #99cccc; 
+            --grid-color: #e0e0e0;
+            --ink-primary: #2c3e50;
+            --ink-blue: #1565c0;
+            --ink-accent: #c62828;
+            --pencil-gray: #616161;
+            --highlight-yellow: #fff59d;
+            --shadow-paper: 0 8px 25px rgba(0,0,0,0.15);
+            --btn-custom-bg: #78909c;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f2f5;
+            /* Sfondo pagina: Quadretti */
+            background-image: 
+                linear-gradient(#cfd8dc 1px, transparent 1px), 
+                linear-gradient(90deg, #cfd8dc 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin: 0;
+            padding: 10px;
+            padding-bottom: 120px; 
+            color: var(--ink-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            /* MODIFICATO: Font sans-serif (Nunito) invece di corsivo (Kalam) */
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800; /* Aggiunto peso per risaltare come titolo */
+            color: var(--ink-blue);
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 0px white;
+            margin: 15px 0 5px 0;
+            text-align: center;
+        }
+        
+        .subtitle {
+            font-family: 'Kalam', cursive;
+            color: var(--pencil-gray);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* --- FOGLIO INTERNO --- */
+        .notebook-page {
+            background: var(--paper-bg);
+            width: 100%;
+            max-width: 750px;
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: var(--shadow-paper);
+            position: relative;
+            border-radius: 16px;
+            border: 2px solid #fff;
+        }
+
+        /* --- CONFIG --- */
+        .config-section {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #b0bec5;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            position: relative;
+            z-index: 2;
+        }
+
+        .config-row { display: flex; flex-direction: row; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .config-row:last-child { margin-bottom: 0; }
+        
+        .config-label { 
+            font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--pencil-gray); 
+            width: 80px; flex-shrink: 0; 
+        }
+        
+        .btn-group { display: flex; gap: 5px; flex-grow: 1; }
+        
+        .choice-btn {
+            flex: 1; background: #fff; border: 1px solid #cfd8dc; padding: 8px 2px;
+            border-radius: 8px; font-weight: 700; font-size: 0.9rem; color: var(--pencil-gray); cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 0 #cfd8dc;
+        }
+        .choice-btn:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+        
+        .choice-btn.active {
+            border-color: var(--ink-blue); color: var(--ink-blue); background-color: #e3f2fd;
+            box-shadow: 0 2px 0 #90caf9; transform: translateY(-1px); border-width: 2px;
+        }
+
+        /* Tasto Custom Expression */
+        .mode-toggle-btn {
+            width: 100%; margin-top: 10px; padding: 12px;
+            background: var(--btn-custom-bg); color: white; border: none; border-radius: 8px;
+            font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 0 #546e7a; transition: all 0.1s;
+            font-size: 1rem;
+        }
+        .mode-toggle-btn:active { transform: translateY(4px); box-shadow: none; }
+
+        /* --- PROBLEMA --- */
+        .problem-box {
+            background: #fff; border: 2px dashed var(--ink-primary); border-radius: 12px;
+            padding: 20px 10px; margin-bottom: 20px; min-height: 70px;
+            display: flex; align-items: center; overflow-x: auto;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .math-display { font-size: 1.5rem; margin: 0 auto; white-space: nowrap; }
+
+        /* --- CALCOLATRICE --- */
+        #calc-container {
+            display: none;
+            margin-bottom: 20px;
+            border: 2px solid #90a4ae;
+            border-radius: 12px;
+            background: #eceff1;
+            padding: 12px;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.1);
+        }
+        
+        .calc-screen {
+            background: white; border: 2px inset #cfd8dc;
+            height: 50px; margin-bottom: 12px;
+            display: flex; align-items: center;
+            padding: 0;
+            border-radius: 6px;
+        }
+
+        #calc-input-field {
+            width: 100%; height: 100%; border: none; padding: 0 15px;
+            font-family: 'Nunito', monospace; font-size: 1.3rem; text-align: right;
+            background: transparent; outline: none; color: #333;
+        }
+
+        .calc-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+        }
+
+        .calc-btn {
+            background: white; border: 1px solid #b0bec5; border-radius: 8px;
+            padding: 12px 0; font-size: 1.2rem; font-weight: bold; color: var(--ink-primary);
+            cursor: pointer; box-shadow: 0 3px 0 #b0bec5; transition: transform 0.1s;
+        }
+        .calc-btn:active { transform: translateY(3px); box-shadow: none; }
+        
+        /* Colori Parentesi */
+        .btn-round { background: #fff9c4; border-color: #fff59d; color: #fbc02d; box-shadow: 0 3px 0 #fbc02d;}
+        .btn-square { background: #e1f5fe; border-color: #b3e5fc; color: #039be5; box-shadow: 0 3px 0 #039be5;}
+        .btn-curly { background: #f3e5f5; border-color: #e1bee7; color: #8e24aa; box-shadow: 0 3px 0 #8e24aa;}
+
+        .btn-op { background: #eceff1; color: var(--ink-blue); }
+        .btn-ok { background: #66bb6a; color: white; border-color: #43a047; grid-column: span 2; box-shadow: 0 3px 0 #2e7d32;}
+        
+        /* Tasto Pulisci Calcolatrice (Richiesto #ff6666) */
+        .btn-clr { background: #ff6666; color: white; border-color: #d32f2f; box-shadow: 0 3px 0 #c62828;}
+
+        /* --- STEPS --- */
+        .step-list { display: flex; flex-direction: column; gap: 15px; position: relative; z-index: 1; }
+
+        .step-card {
+            background: #ffffff;
+            border-left: 5px solid var(--ink-blue);
+            padding: 15px; border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            opacity: 0; 
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .step-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 5px;
+        }
+        .step-name { font-weight: 800; font-size: 0.75rem; color: var(--ink-blue); text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .step-calc {
+            font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem;
+            color: #424242; background: #fff9c4; padding: 3px 8px; border-radius: 6px;
+            border: 1px solid #fbc02d; max-width: 70%; text-align: right;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .step-math-block { font-size: 1.2rem; padding: 5px 0; overflow-x: auto; }
+        .step-math-row { margin-bottom: 5px; }
+        .step-math-row.result-row {
+            color: var(--ink-primary); border-top: 1px dotted #ccc; padding-top: 5px; margin-top: 5px;
+        }
+
+        /* Highlights */
+        .mjx-red { background-color: rgba(255, 64, 129, 0.15); padding: 0 3px; border-radius: 3px; font-weight: bold; color: #b71c1c !important; }
+        .mjx-green { background-color: rgba(118, 255, 3, 0.2); padding: 0 3px; border-radius: 3px; font-weight: bold; color: #1b5e20 !important; }
+        .mjx-strike { color: #9e9e9e !important; text-decoration: line-through; opacity: 0.7; }
+
+        /* Manuale */
+        .rule-book {
+            margin-top: 25px; background: #fff9c4; padding: 15px; border-radius: 10px;
+            border: 2px solid #fbc02d; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transform: rotate(-1deg);
+        }
+        .rule-row { font-size: 0.85rem; padding: 5px 0; border-bottom: 1px dotted #f9a825; transition: background 0.3s; }
+        .rule-row.highlight-rule { background: #fff176; font-weight: bold; padding-left: 6px; border-radius: 4px; transform: scale(1.02); }
+
+        /* Toolbar */
+        .floating-toolbar {
+            position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%);
+            width: 94%; max-width: 500px; background: var(--ink-primary);
+            padding: 10px; border-radius: 40px; display: flex; gap: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3); z-index: 100;
+        }
+
+        .action-btn {
+            flex: 1; border: none; border-radius: 25px; height: 45px;
+            font-size: 1rem; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+            transition: transform 0.1s; color: white;
+        }
+        .action-btn:active { transform: scale(0.95); }
+        .action-btn:disabled { opacity: 0.7; cursor: wait; background-color: #e0e0e0 !important; color: #757575 !important; }
+
+        /* Nuovi Colori Tasti Toolbar */
+        .btn-new { background: #00e676; color: #003300; box-shadow: 0 4px 0 #00b35c; } /* Nuovo resta verde standard */
+        .btn-next { background: #66cc66; box-shadow: 0 4px 0 #4cae4c; } /* Richiesto */
+        .btn-all { background: #ff6600; box-shadow: 0 4px 0 #cc5200; } /* Richiesto */
+
+    </style>
+</head>
+<body>
+
+    <!-- MODIFICATO: Testo cambiato -->
+    <h1>Espressioni con potenze in Z</h1>
+ 
+    <div class="notebook-page">
+        
+        <!-- Config -->
+        <div id="config-panel" class="config-section">
+            <div class="config-row">
+                <span class="config-label">PARENTESI</span>
+                <div class="btn-group">
+                    <button class="choice-btn active" onclick="setConf('brackets', 'round', this)">( )</button>
+                    <button class="choice-btn" onclick="setConf('brackets', 'square', this)">[ ]</button>
+                    <button class="choice-btn" onclick="setConf('brackets', 'curly', this)">{ }</button>
+                </div>
+            </div>
+            <div class="config-row">
+                <span class="config-label">Lunghezza</span>
+                <div class="btn-group">
+                    <button class="choice-btn active" onclick="setConf('length', 'short', this)">Breve</button>
+                    <button class="choice-btn" onclick="setConf('length', 'medium', this)">Media</button>
+                    <button class="choice-btn" onclick="setConf('length', 'long', this)">Lunga</button>
+                </div>
+            </div>
+            <button class="mode-toggle-btn" onclick="toggleMode()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Scrivi la tua espressione
+            </button>
+        </div>
+
+        <!-- Calculator Panel -->
+        <div id="calc-container">
+            <div class="calc-screen">
+                <input type="text" id="calc-input-field" placeholder="Digita o incolla..." autocomplete="off">
+            </div>
+            <div class="calc-grid">
+                <!-- Row 1: Colored Brackets -->
+                <button class="calc-btn btn-round" onclick="calcInput('(')">(</button>
+                <button class="calc-btn btn-round" onclick="calcInput(')')">)</button>
+                <button class="calc-btn btn-square" onclick="calcInput('[')">[</button>
+                <button class="calc-btn btn-square" onclick="calcInput(']')">]</button>
+                
+                <!-- Row 2: More Brackets & Ops -->
+                <button class="calc-btn btn-curly" onclick="calcInput('{')">{</button>
+                <button class="calc-btn btn-curly" onclick="calcInput('}')">}</button>
+                <button class="calc-btn btn-op" onclick="calcInput('^')">^</button>
+                <button class="calc-btn btn-op" onclick="calcInput(':')">:</button>
+
+                <!-- Row 3 -->
+                <button class="calc-btn" onclick="calcInput('7')">7</button>
+                <button class="calc-btn" onclick="calcInput('8')">8</button>
+                <button class="calc-btn" onclick="calcInput('9')">9</button>
+                <button class="calc-btn btn-op" onclick="calcInput('*')">·</button>
+                
+                <!-- Row 4 -->
+                <button class="calc-btn" onclick="calcInput('4')">4</button>
+                <button class="calc-btn" onclick="calcInput('5')">5</button>
+                <button class="calc-btn" onclick="calcInput('6')">6</button>
+                <button class="calc-btn btn-op" onclick="calcInput('-')">-</button>
+                
+                <!-- Row 5 -->
+                <button class="calc-btn" onclick="calcInput('1')">1</button>
+                <button class="calc-btn" onclick="calcInput('2')">2</button>
+                <button class="calc-btn" onclick="calcInput('3')">3</button>
+                <button class="calc-btn btn-op" onclick="calcInput('+')">+</button>
+                
+                <!-- Row 6 -->
+                <button class="calc-btn btn-clr" onclick="calcClear()">C</button>
+                <button class="calc-btn" onclick="calcInput('0')">0</button>
+                <button class="calc-btn btn-ok" onclick="calcSubmit()">CALCOLA</button>
+            </div>
+            <div style="text-align:center; margin-top:10px;">
+                <button class="mode-toggle-btn" style="background:#90a4ae" onclick="toggleMode()">
+                    Espressione automatica
+                </button>
+            </div>
+        </div>
+
+        <!-- Display -->
+        <div class="problem-box">
+            <div id="math-display" class="math-display">$$ \dots $$</div>
+        </div>
+
+        <!-- Steps -->
+        <div id="steps-list" class="step-list"></div>
+
+        <!-- Rules -->
+        <div class="rule-book">
+            <h4 style="margin:0 0 8px 0; font-family:'Kalam'; color:#f57f17; font-size:1rem">Promemoria Regole:</h4>
+            <div id="rule-mult" class="rule-row">\( \cdot \) Moltiplicazione: <strong>Somma</strong> esponenti</div>
+            <div id="rule-div" class="rule-row">\( : \) Divisione: <strong>Sottrai</strong> esponenti</div>
+            <div id="rule-pow" class="rule-row">\( (\dots)^n \) Potenza di Potenza: <strong>Moltiplica</strong> esponenti</div>
+            <div id="rule-val" class="rule-row">\( (-n)^p \) Calcolo: Pari \(\to +\), Dispari \(\to -\)</div>
+            <div id="rule-alg" class="rule-row">\( \pm \) Somma: Elisione opposti, Somma concordi</div>
+        </div>
+
+    </div>
+
+    <div class="floating-toolbar">
+        <button id="btn-new" class="action-btn btn-new" onclick="handleNewBtn()">
+            ➕ Nuovo
+        </button>
+        <button id="btn-next" class="action-btn btn-next" onclick="stepForward()" disabled>
+            ⏩ Avanti
+        </button>
+        <button id="btn-all" class="action-btn btn-all" onclick="solveAll()" disabled>
+            🚀 Tutto
+        </button>
+    </div>
+
+    <script>
+        // --- STATE ---
+        let conf = { brackets: 'round', length: 'short' };
+        let queue = [];
+        let qIdx = 0;
+        let timerInterval = null;
+        let mode = 'auto'; 
+
+        // --- AUDIO ENGINE ---
+        let actx = null;
+        function initAudio() {
+            if(!actx) { try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+            if(actx && actx.state==='suspended') actx.resume();
+        }
+
+        function sfx(t) {
+            initAudio();
+            if(!actx) return;
+            const now = actx.currentTime;
+            const o = actx.createOscillator();
+            const g = actx.createGain();
+            o.connect(g); g.connect(actx.destination);
+            
+            if(t==='menu') {
+                // Click Meccanico
+                o.type = 'square'; 
+                o.frequency.setValueAtTime(400, now);
+                o.frequency.exponentialRampToValueAtTime(100, now+0.05);
+                g.gain.setValueAtTime(0.03, now); 
+                g.gain.exponentialRampToValueAtTime(0.001, now+0.05);
+                o.start(now); o.stop(now+0.05);
+            } else if(t==='type') {
+                // Tocco tastiera calcolatrice (Thock)
+                o.type = 'triangle';
+                o.frequency.setValueAtTime(200, now);
+                o.frequency.exponentialRampToValueAtTime(50, now+0.08);
+                g.gain.setValueAtTime(0.05, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now+0.08);
+                o.start(now); o.stop(now+0.08);
+            } else if(t==='step') {
+                // Card Pop / Swoosh
+                o.type = 'sine';
+                o.frequency.setValueAtTime(200, now);
+                o.frequency.linearRampToValueAtTime(600, now+0.15);
+                g.gain.setValueAtTime(0.02, now);
+                g.gain.linearRampToValueAtTime(0.05, now+0.1);
+                g.gain.linearRampToValueAtTime(0, now+0.2);
+                o.start(now); o.stop(now+0.2);
+            } else if(t==='win') {
+                // Vittoria (Accordo)
+                playTone(523.25, now, 0.4); // Do
+                playTone(659.25, now+0.1, 0.4); // Mi
+                playTone(783.99, now+0.2, 0.6); // Sol
+            }
+        }
+
+        function playTone(freq, time, dur) {
+            const o = actx.createOscillator();
+            const g = actx.createGain();
+            o.connect(g); g.connect(actx.destination);
+            o.type = 'sine';
+            o.frequency.value = freq;
+            g.gain.setValueAtTime(0.05, time);
+            g.gain.linearRampToValueAtTime(0, time+dur);
+            o.start(time); o.stop(time+dur);
+        }
+
+        // --- UI LOGIC ---
+        function toggleMode() {
+            sfx('menu');
+            mode = (mode === 'auto') ? 'custom' : 'auto';
+            const configPanel = document.getElementById('config-panel');
+            const calcContainer = document.getElementById('calc-container');
+            const newBtn = document.getElementById('btn-new');
+            
+            if(mode === 'custom') {
+                configPanel.style.display = 'none';
+                calcContainer.style.display = 'block';
+                newBtn.innerHTML = "🗑️ Pulisci";
+                newBtn.style.background = "#ff6666"; // Cambio colore in custom mode per indicare Pulisci
+                newBtn.style.color = "white";
+                document.getElementById('math-display').innerHTML = "$$ \\text{Scrivi o Incolla...} $$";
+                MathJax.typesetPromise();
+                resetSteps();
+                document.getElementById('calc-input-field').focus();
+            } else {
+                configPanel.style.display = 'block';
+                calcContainer.style.display = 'none';
+                newBtn.innerHTML = "➕ Nuovo";
+                newBtn.style.background = "#00e676"; // Torna verde
+                newBtn.style.color = "#003300";
+                genExercise();
+            }
+        }
+
+        function handleNewBtn() {
+            if(mode === 'auto') genExercise();
+            else calcClear();
+        }
+
+        function setConf(k, v, el) {
+            sfx('menu');
+            conf[k] = v;
+            [...el.parentNode.children].forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            genExercise();
+        }
+
+        // --- CALCULATOR LOGIC ---
+        function calcInput(char) {
+            sfx('type'); 
+            const field = document.getElementById('calc-input-field');
+            const start = field.selectionStart;
+            const end = field.selectionEnd;
+            const text = field.value;
+            const before = text.substring(0, start);
+            const after = text.substring(end, text.length);
+            field.value = before + char + after;
+            const newPos = start + char.length;
+            field.setSelectionRange(newPos, newPos);
+            field.focus();
+        }
+
+        function calcClear() {
+            sfx('menu');
+            document.getElementById('calc-input-field').value = "";
+            document.getElementById('calc-input-field').focus();
+        }
+
+        // --- MAIN CUSTOM SOLVER (Highlights Enabled) ---
+        function calcSubmit() {
+            sfx('win'); 
+            const inputStr = document.getElementById('calc-input-field').value;
+            if(!inputStr.trim()) return;
+            
+            resetSteps();
+            queue = [];
+            
+            let cleanStr = inputStr
+                .replace(/·/g, '*')
+                .replace(/−/g, '-')
+                .replace(/–/g, '-')
+                .replace(/,/g, '.')
+                .replace(/\s+/g, ''); 
+
+            let displayTex = cleanStr
+                .replace(/\*/g, '\\cdot')
+                .replace(/:/g, ':')
+                .replace(/\{/g, '\\{')
+                .replace(/\}/g, '\\}');
+
+            document.getElementById('math-display').innerHTML = `$$ ${displayTex} $$`;
+            MathJax.typesetPromise();
+
+            let currentStr = cleanStr.replace(/[\[\{]/g, '(').replace(/[\]\}]/g, ')');
+            let iterationLimit = 15;
+            
+            try {
+                for(let i=0; i<iterationLimit; i++) {
+                    if(/^-?\d+$/.test(currentStr)) break;
+                    let stepFound = false;
+
+                    // Helper for creating colored LaTeX
+                    const colorize = (str, type) => type==='red' ? `{\\class{mjx-red}{${str}}}` : `{\\class{mjx-green}{${str}}}`;
+
+                    // 1. Potenza di Potenza
+                    let ppMatch = currentStr.match(/(\(([^()]+)\)\^(\d+))\^(\d+)/);
+                    if(ppMatch) {
+                        let fullMatch = ppMatch[0];
+                        let basePart = ppMatch[2];
+                        let exp1 = parseInt(ppMatch[3]);
+                        let exp2 = parseInt(ppMatch[4]);
+                        let newExp = exp1 * exp2;
+                        let newSegment = `(${basePart})^${newExp}`;
+                        let pre = currentStr;
+                        currentStr = currentStr.replace(fullMatch, newSegment);
+                        
+                        let texBefore = `$$ ${pre.replace(fullMatch, colorize(fullMatch, 'red')).replace(/\*/g, '\\cdot')} $$`;
+                        let texAfter = `$$ = ${currentStr.replace(newSegment, colorize(newSegment, 'green')).replace(/\*/g, '\\cdot')} $$`;
+
+                        queue.push({
+                            rule: 'rule-pow', name: 'Potenza di Potenza (moltiplica esponenti)', calc: `${exp1} · ${exp2} = ${newExp}`,
+                            texBefore: texBefore, texAfter: texAfter
+                        });
+                        stepFound = true; continue;
+                    }
+
+                    // 2. Prodotto
+                    let multMatch = currentStr.match(/(\([^)]+\)|-?\d+)\^(\d+)\*(\1)\^(\d+)/);
+                    if(multMatch) {
+                        let fullMatch = multMatch[0];
+                        let base = multMatch[1];
+                        let e1 = parseInt(multMatch[2]);
+                        let e2 = parseInt(multMatch[4]);
+                        let newExp = e1 + e2;
+                        let newSegment = `${base}^${newExp}`;
+                        let pre = currentStr;
+                        currentStr = currentStr.replace(fullMatch, newSegment);
+                        
+                        let texBefore = `$$ ${pre.replace(fullMatch, colorize(fullMatch, 'red')).replace(/\*/g, '\\cdot')} $$`;
+                        let texAfter = `$$ = ${currentStr.replace(newSegment, colorize(newSegment, 'green')).replace(/\*/g, '\\cdot')} $$`;
+
+                        queue.push({
+                            rule: 'rule-mult', name: 'Prodotto di Potenze (somma esponenti)', calc: `${e1} + ${e2} = ${newExp}`,
+                            texBefore: texBefore, texAfter: texAfter
+                        });
+                        stepFound = true; continue;
+                    }
+
+                    // 3. Quoziente
+                    let divMatch = currentStr.match(/(\([^)]+\)|-?\d+)\^(\d+):(\1)\^(\d+)/);
+                    if(divMatch) {
+                        let fullMatch = divMatch[0];
+                        let base = divMatch[1];
+                        let e1 = parseInt(divMatch[2]);
+                        let e2 = parseInt(divMatch[4]);
+                        let newExp = e1 - e2;
+                        let newSegment = `${base}^${newExp}`;
+                        let pre = currentStr;
+                        currentStr = currentStr.replace(fullMatch, newSegment);
+                        
+                        let texBefore = `$$ ${pre.replace(fullMatch, colorize(fullMatch, 'red')).replace(/\*/g, '\\cdot')} $$`;
+                        let texAfter = `$$ = ${currentStr.replace(newSegment, colorize(newSegment, 'green')).replace(/\*/g, '\\cdot')} $$`;
+
+                        queue.push({
+                            rule: 'rule-div', name: 'Quoziente di Potenze (sottrai esponenti)', calc: `${e1} - ${e2} = ${newExp}`,
+                            texBefore: texBefore, texAfter: texAfter
+                        });
+                        stepFound = true; continue;
+                    }
+
+                    // 4. Calcolo Potenza
+                    let powMatch = currentStr.match(/(\((?:-?\d+)\)|-?\d+)\^(\d+)/);
+                    if(powMatch) {
+                        let fullMatch = powMatch[0];
+                        let baseStr = powMatch[1];
+                        let exp = parseInt(powMatch[2]);
+                        let baseVal = parseInt(baseStr.replace(/[()]/g, ''));
+                        let res = Math.pow(baseVal, exp);
+                        let resStr = res < 0 ? `(${res})` : `${res}`;
+                        let pre = currentStr;
+                        currentStr = currentStr.replace(fullMatch, resStr);
+                        
+                        let texBefore = `$$ ${pre.replace(fullMatch, colorize(fullMatch, 'red')).replace(/\*/g, '\\cdot')} $$`;
+                        let texAfter = `$$ = ${currentStr.replace(resStr, colorize(resStr, 'green')).replace(/\*/g, '\\cdot')} $$`;
+
+                        queue.push({
+                            rule: 'rule-val', name: 'Svolgimento della Potenza', calc: `${baseStr}^${exp} = ${res}`,
+                            texBefore: texBefore, texAfter: texAfter
+                        });
+                        stepFound = true; continue;
+                    }
+
+                    // 5. Fallback Aritmetica
+                    if(!stepFound) {
+                        let evalStr = currentStr.replace(/:/g, '/');
+                        if (/^[\d\s+\-*/().]+$/.test(evalStr)) {
+                            try {
+                                let finalRes = new Function('return ' + evalStr)();
+                                if(Math.abs(finalRes - parseFloat(currentStr)) > 0.001 || currentStr.length > String(finalRes).length+2) {
+                                    let texBefore = `$$ ${currentStr.replace(/\*/g, '\\cdot')} $$`;
+                                    let texAfter = `$$ = ${colorize(Math.round(finalRes*100)/100, 'green')} $$`;
+                                    queue.push({
+                                        rule: 'rule-alg', name: 'Risultato Finale', calc: 'Somma Algebrica',
+                                        texBefore: texBefore, texAfter: texAfter
+                                    });
+                                    currentStr = ""+finalRes;
+                                }
+                            } catch(e) {}
+                        }
+                        break;
+                    }
+                }
+            } catch(e) { console.log(e); }
+            
+            if(queue.length === 0) {
+                 try {
+                     let evalStr = cleanStr.replace(/[\{\[]/g, '(').replace(/[\}\]]/g, ')').replace(/\^/g, '**').replace(/:/g, '/');
+                     let res = new Function('return ' + evalStr)();
+                     queue.push({
+                        rule: 'rule-val', name: 'Risultato', calc: '',
+                        texBefore: `$$ ${displayTex} $$`,
+                        texAfter: `$$ = ${color(res, 'green')} $$`
+                     });
+                 } catch(e) {}
+            }
+            startCooldown();
+        }
+
+        // --- GENERATOR (AUTO) ---
+        function genExercise() {
+            resetSteps();
+            sfx('step');
+
+            let nTerms = 2;
+            if(conf.length==='medium') nTerms=3;
+            if(conf.length==='long') nTerms=4;
+
+            const pool = getBases();
+            let terms = [];
+            
+            let attempts = 0;
+            while(terms.length < nTerms && attempts < 50) {
+                let base = pool[Math.floor(Math.random()*pool.length)];
+                let sign = (terms.length===0) ? '' : (Math.random()>0.5 ? '+' : '-');
+                let tree = buildStrictTree(base);
+                let val = Math.pow(base, tree.exp);
+                if(Math.abs(val) < 1000) {
+                    terms.push({ base, sign, tree, val });
+                }
+                attempts++;
+            }
+            if(terms.length === 0) { location.reload(); return; }
+
+            let exprTex = terms.map(t => `${t.sign} ${t.tree.tex}`).join(' ');
+            const disp = document.getElementById('math-display');
+            disp.innerHTML = `$$ ${exprTex} $$`;
+            MathJax.typesetPromise([disp]);
+
+            let currTex = terms.map(t => t.tree.tex);
+            let signs = terms.map(t => t.sign);
+
+            for(let i=0; i<terms.length; i++) {
+                let t = terms[i];
+                let localSteps = [];
+                if(conf.brackets === 'round') solveRound(t.tree, t.base, localSteps);
+                else if(conf.brackets === 'square') solveSquare(t.tree, t.base, localSteps);
+                else solveCurly(t.tree, t.base, localSteps);
+                
+                localSteps.forEach(ls => {
+                    let pre = [...currTex]; pre[i] = ls.before;
+                    let post = [...currTex]; post[i] = ls.after;
+                    queue.push({
+                        rule: ls.rule, name: ls.name, calc: ls.calc,
+                        texBefore: `$$ ${join(pre,signs)} $$`,
+                        texAfter: `$$ = ${join(post,signs)} $$`
+                    });
+                    currTex[i] = ls.plain;
+                });
+
+                let valStr = t.val < 0 ? `(${t.val})` : `${t.val}`;
+                let preV = [...currTex]; preV[i] = color(currTex[i], 'red');
+                let postV = [...currTex]; postV[i] = color(valStr, 'green');
+
+                queue.push({
+                    rule:'rule-val', name:'Calcolo Valore', calc:`${t.base}^${t.tree.exp} = ${t.val}`,
+                    texBefore: `$$ ${join(preV,signs)} $$`,
+                    texAfter: `$$ = ${join(postV,signs)} $$`
+                });
+                currTex[i] = valStr;
+            }
+
+            let tips = [];
+            let tot = 0;
+            let hasPos=false, hasNeg=false;
+            let values = [];
+            let cancelledIndices = [];
+
+            for(let i=0; i<terms.length; i++) {
+                let s = terms[i].sign; if(i===0 && s==='') s='+';
+                let v = (s==='-' ? -terms[i].val : terms[i].val);
+                if(s==='-' && terms[i].val < 0) tips.push("Inverti segno parentesi!");
+                values.push({val:v, idx:i});
+                tot += v;
+                if(v>0) hasPos=true; if(v<0) hasNeg=true;
+            }
+
+            for(let i=0; i<values.length; i++) {
+                for(let j=i+1; j<values.length; j++) {
+                    if(cancelledIndices.includes(i)||cancelledIndices.includes(j)) continue;
+                    if(values[i].val + values[j].val === 0) {
+                        cancelledIndices.push(i, j);
+                        tips.push("Elisione: Opposti!");
+                    }
+                }
+            }
+
+            if(!tips.some(t=>t.includes("Elisione"))) {
+                if(hasPos && hasNeg) tips.push("Discordi: Sottrai.");
+                else tips.push("Concordi: Somma.");
+            }
+            
+            let finalPreTex = [];
+            for(let i=0; i<currTex.length; i++) {
+                if(cancelledIndices.includes(i)) finalPreTex.push(color(currTex[i], 'strike'));
+                else finalPreTex.push(currTex[i]);
+            }
+
+            queue.push({
+                rule:'rule-alg', name:'Risultato Finale', calc: tips.join(" | "),
+                texBefore: `$$ ${join(finalPreTex,signs)} $$`,
+                texAfter: `$$ = ${color(tot,'green')} $$`
+            });
+
+            startCooldown();
+        }
+
+        // --- HELPERS & LOGIC ---
+        function resetSteps() {
+            if(timerInterval) clearInterval(timerInterval);
+            document.getElementById('steps-list').innerHTML = '';
+            document.getElementById('btn-next').disabled = true;
+            document.getElementById('btn-next').innerHTML = "⏩ Avanti";
+            document.getElementById('btn-all').disabled = false;
+            document.querySelectorAll('.rule-row').forEach(r => r.classList.remove('highlight-rule'));
+            queue = [];
+            qIdx = 0;
+        }
+
+        function startCooldown() {
+            const btn = document.getElementById('btn-next');
+            if(qIdx >= queue.length) { btn.disabled=true; return; }
+
+            if(timerInterval) clearInterval(timerInterval);
+            let count = 5;
+            btn.disabled = true;
+            btn.innerHTML = `⏳ Attendi ${count}`;
+            timerInterval = setInterval(() => {
+                count--;
+                if(count > 0) btn.innerHTML = `⏳ Attendi ${count}`;
+                else {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    btn.disabled = false;
+                    btn.innerHTML = "⏩ Avanti";
+                }
+            }, 1000);
+        }
+
+        const fmt = n => n < 0 ? `(${n})` : `${n}`;
+        const color = (s, c) => `{\\class{mjx-${c}}{${s}}}`;
+        const rand = (min, max) => Math.floor(Math.random()*(max-min+1))+min;
+        function getBases() {
+            let b = [-2,-3,-4,-5,2,3,4,5,10];
+            if(conf.length === 'long') b = b.concat([6,-6,7,-7,8,-8,9,-9]);
+            return b;
+        }
+        function maxE(base) {
+            let a = Math.abs(base);
+            if(a > 9) return 2; 
+            if(a > 5) return 3; 
+            if(a > 3) return 4; 
+            if(a > 2) return 6; 
+            return 9;
+        }
+
+        function join(arr, s) {
+            let str = ""; arr.forEach((el,i) => str += `${s[i]} ${el} `); return str;
+        }
+
+        function buildStrictTree(base) {
+            const bS = fmt(base);
+            const limit = maxE(base);
+            const lvl = conf.brackets;
+            if(lvl === 'round') {
+                let e1 = rand(2,3), e2 = rand(2,3);
+                if(e1+e2 > limit) { e1=2; e2=2; }
+                let op = (e1+e2 <= limit) ? 'mult' : 'div';
+                if(op==='div') e1 = e2 + rand(1,2);
+                let val = op==='mult' ? e1+e2 : e1-e2;
+                let sym = op==='mult' ? '\\cdot' : ':';
+                return { type: op, exp: val, e1, e2, op, tex: `${bS}^${e1} ${sym} ${bS}^${e2}` };
+            } else if(lvl === 'square') {
+                let e1 = rand(2,3), e2 = rand(2,3);
+                let p = 2;
+                if((e1+e2)*p > limit) { e1=2; e2=2; }
+                let valIn = e1+e2;
+                let texIn = `${bS}^${e1} \\cdot ${bS}^${e2}`;
+                return { type:'pow', p, valIn, texIn, exp: valIn*p, tex: `[${texIn}]^${p}` };
+            } else {
+                let sqExp = 4, sqTex = `[${bS}^2]^2`;
+                let extExp = 2, p2 = 2;
+                if((sqExp - extExp)*p2 > limit) extExp = 2;
+                return { type:'curly', sqTex, sqExp, extExp, p2, exp: (sqExp - extExp)*p2, tex: `\\{ ${sqTex} : ${bS}^${extExp} \\}^${p2}` };
+            }
+        }
+
+        function solveRound(node, base, list) {
+            let bS = fmt(base);
+            let sign = node.op==='mult' ? '+' : '-';
+            let rule = node.op==='mult' ? 'rule-mult' : 'rule-div';
+            let name = node.op==='mult' ? 'Prodotto di Potenze (somma esponenti)' : 'Quoziente di Potenze (sottrai esponenti)';
+            let resTex = `${bS}^${node.exp}`;
+            list.push({
+                rule, name, calc: `${node.e1} ${sign} ${node.e2} = ${node.exp}`,
+                before: color(node.tex, 'red'), after: color(resTex, 'green'), plain: resTex
+            });
+        }
+
+        function solveSquare(node, base, list) {
+            let bS = fmt(base);
+            let innerRes = `${bS}^${node.valIn}`;
+            list.push({
+                rule: 'rule-mult', name: 'Prodotto di Potenze (somma esponenti)', calc: 'Somma esponenti',
+                before: color(`[${node.texIn}]^${node.p}`, 'red'),
+                after: color(`[${innerRes}]^${node.p}`, 'green'),
+                plain: `[${innerRes}]^${node.p}`
+            });
+            let finalTex = `${bS}^${node.exp}`;
+            list.push({
+                rule: 'rule-pow', name: 'Potenza di Potenza (moltiplica esponenti)', calc: `${node.valIn} · ${node.p} = ${node.exp}`,
+                before: color(`[${innerRes}]^${node.p}`, 'red'),
+                after: color(finalTex, 'green'),
+                plain: finalTex
+            });
+        }
+
+        function solveCurly(node, base, list) {
+            let bS = fmt(base);
+            let step1Out = `${bS}^${node.sqExp}`;
+            list.push({
+                rule: 'rule-pow', name: 'Potenza di Potenza (moltiplica esponenti)', calc: `2 · 2 = 4`,
+                before: color(`\\{ [${bS}^2]^2 : ${bS}^${node.extExp} \\}^${node.p2}`, 'red'),
+                after: color(`\\{ ${step1Out} : ${bS}^${node.extExp} \\}^${node.p2}`, 'green'),
+                plain: `\\{ ${step1Out} : ${bS}^${node.extExp} \\}^${node.p2}`
+            });
+            let divRes = node.sqExp - node.extExp;
+            let step2Out = `${bS}^${divRes}`;
+            list.push({
+                rule: 'rule-div', name: 'Quoziente di Potenze (sottrai esponenti)', calc: `${node.sqExp} - ${node.extExp} = ${divRes}`,
+                before: color(`\\{ ${step1Out} : ${bS}^${node.extExp} \\}^${node.p2}`, 'red'),
+                after: color(`\\{ ${step2Out} \\}^${node.p2}`, 'green'),
+                plain: `\\{ ${step2Out} \\}^${node.p2}`
+            });
+            let finalExp = divRes * node.p2;
+            let finalTex = `${bS}^${finalExp}`;
+            let wrapL = `\\{ ${step2Out} \\}^${node.p2}`;
+            list.push({
+                rule: 'rule-pow', name: 'Potenza di Potenza (moltiplica esponenti)', calc: `${divRes} · ${node.p2} = ${finalExp}`,
+                before: color(wrapL, 'red'), after: color(finalTex, 'green'), plain: finalTex
+            });
+        }
+
+        function stepForward(fast=false) {
+            if(qIdx >= queue.length) return;
+            if(!fast) sfx('step'); 
+            
+            let s = queue[qIdx];
+            document.querySelectorAll('.rule-row').forEach(r=>r.classList.remove('highlight-rule'));
+            let rEl = document.getElementById(s.rule);
+            if(rEl) rEl.classList.add('highlight-rule');
+
+            let div = document.createElement('div');
+            div.className = 'step-card';
+            div.innerHTML = `
+                <div class="step-header">
+                    <span class="step-name">${s.name}</span>
+                    <span class="step-calc">${s.calc}</span>
+                </div>
+                <div class="step-math-block">
+                    <div class="step-math-row">${s.texBefore}</div>
+                    <div class="step-math-row result-row">${s.texAfter}</div>
+                </div>
+            `;
+            document.getElementById('steps-list').appendChild(div);
+            MathJax.typesetPromise([div]).then(()=>{
+                if(!fast) window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                else div.scrollIntoView({block:'nearest'});
+            });
+
+            qIdx++;
+            if(qIdx >= queue.length) {
+                document.getElementById('btn-next').disabled=true;
+                document.getElementById('btn-next').innerHTML="⏩ Avanti";
+                if(timerInterval) clearInterval(timerInterval);
+                document.getElementById('btn-all').disabled=true;
+                if(!fast) setTimeout(()=>sfx('win'),500);
+            } else if(!fast) {
+                startCooldown();
+            }
+        }
+
+        function solveAll() {
+            if(timerInterval) clearInterval(timerInterval);
+            let i = setInterval(()=>{
+                if(qIdx < queue.length) stepForward(true);
+                else { clearInterval(i); sfx('win'); }
+            }, 20);
+        }
+
+        window.onload = genExercise;
+
+    </script>
+</body>
+</html>
